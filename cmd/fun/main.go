@@ -12,7 +12,7 @@ import (
 	"os"
 )
 
-const version = "1.4.4"
+const version = "1.4.5"
 
 const usage = `fun-cli ` + version + ` — fun 框架配套工具
 
@@ -40,7 +40,7 @@ const usage = `fun-cli ` + version + ` — fun 框架配套工具
   fun docs -upstream http://127.0.0.1:9000 -p .
 
 安装:
-  go install github.com/cyi-cc/fun-cli/cmd/fun@latest
+  go install github.com/chiyiyilab/fun-cli/cmd/fun@latest
 `
 
 func main() {
