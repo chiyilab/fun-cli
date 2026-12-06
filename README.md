@@ -1,7 +1,8 @@
 # fun-cli
 
-[fun](https://git.cyi.cc/chiyi/fun) 框架的配套命令行工具。**不修改 fun 框架任何一行**，
-兼容 v1.3.7+；纯 Go 标准库实现，`go install` 即用。
+[fun](https://github.com/chiyiyilab/fun) 框架（Go module `github.com/chiyiyilab/fun`，
+v1.4.4 起；旧路径 `github.com/cyi-cc/fun` 仍可拉 ≤v1.4.3）的配套命令行工具。
+**不修改 fun 框架任何一行**，兼容 v1.3.7+；纯 Go 标准库实现，`go install` 即用。
 
 ## 安装
 
@@ -28,8 +29,8 @@ fun new myapp -local ../fun               # replace 指向本地 fun 源码（�
 fun new myapp -port 9000                  # 指定示例服务端口（默认 18080）
 ```
 
-生成 `go.mod`、`main.go`（HelloSvc.Say 示例）、`README.md`、`.gitignore`，
-自动 `go mod tidy` 后即可 `go run .` 启动。
+生成 `go.mod`（依赖 `github.com/chiyiyilab/fun v1.4.4`）、`main.go`
+（HelloSvc.Say 示例）、`README.md`、`.gitignore`，自动 `go mod tidy` 后即可 `go run .` 启动。
 
 ### fun gen —— 生成客户端代码
 
@@ -85,9 +86,9 @@ fun docs -no-run                                # 后端已在别处运行
 
 ## 已知边界
 
-- fun v1.3.7 的 TS 模板对流式+DTO 方法会生成 `dto: dto:X` 的双前缀类型
-  (框架自身的模板怪癖)。fun-cli 的文档站解析已兼容;生成的 TS 文件如需编译,
-  该怪癖仍随产物保留——按"fun 零改动"约定不去修它。
+- fun ≤v1.4.1 的 TS 模板对流式+DTO 方法会生成 `dto: dto:X` 的双前缀类型
+  (框架自身的模板怪癖,已在 fun v1.4.2 修复)。fun-cli 的文档站解析对新旧产物
+  均兼容;给老版本 fun 项目生成的 TS 文件如需编译,该怪癖仍随产物保留。
 
 ## 开发
 

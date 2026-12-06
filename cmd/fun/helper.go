@@ -45,9 +45,10 @@ func runFunGen(moduleRoot, lang, out string) error {
 	defer cleanupHelpers(targets)
 	cleanupHelpers(targets)
 
+	funPath := funImportPath(moduleRoot)
 	pkgs := make([]string, 0, len(targets))
 	for _, t := range targets {
-		if err := writeHelperTest(moduleRoot, t); err != nil {
+		if err := writeHelperTest(t, funPath); err != nil {
 			return err
 		}
 		rel, err := filepath.Rel(moduleRoot, t.Dir)
@@ -76,7 +77,27 @@ func cleanupHelpers(targets []helperTarget) {
 	}
 }
 
-func writeHelperTest(moduleRoot string, t helperTarget) error {
+// funImportPath 从模块 go.mod 推断 fun 框架导入路径:
+// v1.4.4 起模块迁至 github.com/chiyiyilab/fun,旧项目仍是 github.com/cyi-cc/fun
+func funImportPath(moduleRoot string) string {
+	data, err := os.ReadFile(filepath.Join(moduleRoot, "go.mod"))
+	if err != nil {
+		return "github.com/chiyiyilab/fun"
+	}
+	for _, line := range strings.Split(string(data), "\n") {
+		if i := strings.Index(line, "//"); i >= 0 {
+			line = line[:i]
+		}
+		for _, f := range strings.Fields(line) {
+			if f == "github.com/chiyiyilab/fun" || f == "github.com/cyi-cc/fun" {
+				return f
+			}
+		}
+	}
+	return "github.com/chiyiyilab/fun"
+}
+
+func writeHelperTest(t helperTarget, funPath string) error {
 	// 汇总需要的外部导入(去重,按路径排序)
 	imports := map[string]string{} // alias → path
 	for _, r := range t.Refs {
@@ -99,7 +120,8 @@ func writeHelperTest(moduleRoot string, t helperTarget) error {
 	}
 
 	var imp, binds strings.Builder
-	imp.WriteString("\t\"os\"\n\t\"testing\"\n\n\t\"github.com/cyi-cc/fun\"\n")
+	imp.WriteString("\t\"os\"\n\t\"testing\"\n\n")
+	fmt.Fprintf(&imp, "\t%q\n", funPath)
 	for _, p := range paths {
 		fmt.Fprintf(&imp, "\t%s %q\n", aliasOf(p), p)
 	}
