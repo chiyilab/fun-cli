@@ -1,15 +1,15 @@
 # fun-cli
 
-[fun](https://github.com/chiyiyilab/fun) 框架（Go module `github.com/chiyiyilab/fun`，
-v1.4.4 起；旧路径 `github.com/cyi-cc/fun` 仍可拉 ≤v1.4.3）的配套命令行工具。
+[fun](https://github.com/chiyilab/fun) 框架（Go module `github.com/chiyilab/fun`，
+v1.6.1 起；历史路径 `chiyiyilab/fun`、`cyi-cc/fun` 经重定向仍可拉取）的配套命令行工具。
 **不修改 fun 框架任何一行**，兼容 v1.3.7+；纯 Go 标准库实现，`go install` 即用。
-本工具自身 module 为 `github.com/chiyiyilab/fun-cli`（v1.4.5 起；旧路径
+本工具自身 module 为 `github.com/chiyilab/fun-cli`（v1.6.0 起；历史路径 `chiyiyilab/fun-cli`（v1.4.5–v1.5.1）经重定向可拉取，更早的
 `github.com/cyi-cc/fun-cli` 仍可拉 ≤v1.4.4）。
 
 ## 安装
 
 ```bash
-go install github.com/chiyiyilab/fun-cli/cmd/fun@latest
+go install github.com/chiyilab/fun-cli/cmd/fun@latest
 ```
 
 ## 工作原理(为什么 fun 可以零改动)
@@ -31,7 +31,7 @@ fun new myapp -local ../fun               # replace 指向本地 fun 源码（�
 fun new myapp -port 9000                  # 指定示例服务端口（默认 18080）
 ```
 
-生成 `go.mod`（依赖 `github.com/chiyiyilab/fun v1.5.0`）、`main.go`
+生成 `go.mod`（依赖 `github.com/chiyilab/fun v1.6.1`）、`main.go`
 （HelloSvc.Say 示例）、`README.md`、`.gitignore`，自动 `go mod tidy` 后即可 `go run .` 启动。
 
 ### fun gen —— 生成客户端代码

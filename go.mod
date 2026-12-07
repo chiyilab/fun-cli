@@ -1,3 +1,3 @@
-module github.com/chiyiyilab/fun-cli
+module github.com/chiyilab/fun-cli
 
 go 1.26.1

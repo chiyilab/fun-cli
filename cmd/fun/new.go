@@ -68,19 +68,19 @@ func cmdNew(args []string) {
 		os.Exit(1)
 	}
 
-	gomod := fmt.Sprintf("module %s\n\ngo 1.27\n\nrequire github.com/chiyiyilab/fun v1.5.0\n", module)
+	gomod := fmt.Sprintf("module %s\n\ngo 1.27\n\nrequire github.com/chiyilab/fun v1.6.1\n", module)
 	if local != "" {
 		abs, err := filepath.Abs(local)
 		if err != nil {
 			abs = local
 		}
-		gomod += fmt.Sprintf("\nreplace github.com/chiyiyilab/fun => %s\n", filepath.ToSlash(abs))
+		gomod += fmt.Sprintf("\nreplace github.com/chiyilab/fun => %s\n", filepath.ToSlash(abs))
 	}
 	files := map[string]string{
 		"go.mod": gomod,
 		"main.go": fmt.Sprintf(`package main
 
-import "github.com/chiyiyilab/fun"
+import "github.com/chiyilab/fun"
 
 type HelloDto struct {
 	Name string
@@ -140,7 +140,7 @@ fun gen ts        # 生成 TypeScript 客户端
 	fmt.Printf(`
   已创建 %s（module %s）
   ─────────────────────────────────────────
-  %s/go.mod     依赖 github.com/chiyiyilab/fun
+  %s/go.mod     依赖 github.com/chiyilab/fun
   %s/main.go    HelloSvc.Say 示例服务
   ─────────────────────────────────────────
   下一步:

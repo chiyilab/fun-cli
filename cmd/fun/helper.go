@@ -134,23 +134,23 @@ func cleanupHelpers(targets []helperTarget) {
 }
 
 // funImportPath 从模块 go.mod 推断 fun 框架导入路径:
-// v1.4.4 起模块迁至 github.com/chiyiyilab/fun,旧项目仍是 github.com/cyi-cc/fun
+// 模块路径沿革：v1.4.4 迁至 chiyiyilab/fun，v1.6.1 起迁至 chiyilab/fun；旧项目 cyi-cc/fun。生成物按项目实际路径适配
 func funImportPath(moduleRoot string) string {
 	data, err := os.ReadFile(filepath.Join(moduleRoot, "go.mod"))
 	if err != nil {
-		return "github.com/chiyiyilab/fun"
+		return "github.com/chiyilab/fun"
 	}
 	for _, line := range strings.Split(string(data), "\n") {
 		if i := strings.Index(line, "//"); i >= 0 {
 			line = line[:i]
 		}
 		for _, f := range strings.Fields(line) {
-			if f == "github.com/chiyiyilab/fun" || f == "github.com/cyi-cc/fun" {
+			if f == "github.com/chiyilab/fun" || f == "github.com/chiyiyilab/fun" || f == "github.com/cyi-cc/fun" {
 				return f
 			}
 		}
 	}
-	return "github.com/chiyiyilab/fun"
+	return "github.com/chiyilab/fun"
 }
 
 func writeHelperTest(t helperTarget, funPath, slug string) error {
