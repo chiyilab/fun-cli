@@ -68,7 +68,7 @@ func cmdNew(args []string) {
 		os.Exit(1)
 	}
 
-	gomod := fmt.Sprintf("module %s\n\ngo 1.22\n\nrequire github.com/chiyiyilab/fun v1.4.4\n", module)
+	gomod := fmt.Sprintf("module %s\n\ngo 1.27\n\nrequire github.com/chiyiyilab/fun v1.5.0\n", module)
 	if local != "" {
 		abs, err := filepath.Abs(local)
 		if err != nil {

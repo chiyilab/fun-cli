@@ -31,7 +31,7 @@ fun new myapp -local ../fun               # replace 指向本地 fun 源码（�
 fun new myapp -port 9000                  # 指定示例服务端口（默认 18080）
 ```
 
-生成 `go.mod`（依赖 `github.com/chiyiyilab/fun v1.4.4`）、`main.go`
+生成 `go.mod`（依赖 `github.com/chiyiyilab/fun v1.5.0`）、`main.go`
 （HelloSvc.Say 示例）、`README.md`、`.gitignore`，自动 `go mod tidy` 后即可 `go run .` 启动。
 
 ### fun gen —— 生成客户端代码
