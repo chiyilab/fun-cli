@@ -5,6 +5,7 @@ package main
 // go test 执行完毕后删除。fun 框架本体零改动,只用其公开 API
 
 import (
+	"crypto/sha1"
 	"fmt"
 	"os"
 	"os/exec"
@@ -47,14 +48,21 @@ func runFunGen(moduleRoot, lang, out string) error {
 
 	funPath := funImportPath(moduleRoot)
 	pkgs := make([]string, 0, len(targets))
+	slugs := make([]string, 0, len(targets))
 	for _, t := range targets {
-		if err := writeHelperTest(t, funPath); err != nil {
-			return err
-		}
 		rel, err := filepath.Rel(moduleRoot, t.Dir)
 		if err != nil {
 			return err
 		}
+		// 关键隔离：go test 并行执行各包辅助测试，而 fun.GenCode 开篇会
+		// RemoveAll 整个输出目录——共享同一目录必然互相踩踏（并发 rmdir 撞
+		// 非空目录 panic，串行则后跑者清空先跑者产物）。每包写入独立子目录，
+		// 全部结束后再合并到 out 顶层布局
+		slug := pkgSlug(rel)
+		if err := writeHelperTest(t, funPath, slug); err != nil {
+			return err
+		}
+		slugs = append(slugs, slug)
 		pkg := "./" + filepath.ToSlash(rel)
 		pkgs = append(pkgs, pkg)
 	}
@@ -67,6 +75,54 @@ func runFunGen(moduleRoot, lang, out string) error {
 	if err := cmd.Run(); err != nil {
 		cleanupHelpers(targets)
 		return fmt.Errorf("采集执行失败: %w", err)
+	}
+	return mergeGenOutputs(out, slugs)
+}
+
+// pkgSlug 为包相对路径生成稳定唯一的输出子目录名
+func pkgSlug(rel string) string {
+	sum := sha1.Sum([]byte(rel))
+	return fmt.Sprintf("p%x", sum[:6])
+}
+
+// mergeGenOutputs 把各包独立输出目录的产物合并进 out 顶层布局（out/ts、out/go）。
+// 共享运行时文件（client.ts/fun.ts 等）各包内容一致；服务/类型文件按服务名区分，
+// 同一服务被多个入口包重复绑定时产物相同，覆盖即去重。合并后删除包级目录
+func mergeGenOutputs(out string, slugs []string) error {
+	sort.Strings(slugs)
+	for _, slug := range slugs {
+		base := filepath.Join(out, slug)
+		entries, err := os.ReadDir(base)
+		if err != nil {
+			continue // 该包无产物（如无有效服务绑定），跳过
+		}
+		for _, e := range entries {
+			if !e.IsDir() {
+				continue
+			}
+			langDir := filepath.Join(base, e.Name())
+			files, err := os.ReadDir(langDir)
+			if err != nil {
+				continue
+			}
+			dstDir := filepath.Join(out, e.Name())
+			if err := os.MkdirAll(dstDir, 0o755); err != nil {
+				return err
+			}
+			for _, f := range files {
+				if f.IsDir() {
+					continue
+				}
+				data, err := os.ReadFile(filepath.Join(langDir, f.Name()))
+				if err != nil {
+					return err
+				}
+				if err := os.WriteFile(filepath.Join(dstDir, f.Name()), data, 0o644); err != nil {
+					return err
+				}
+			}
+		}
+		os.RemoveAll(base)
 	}
 	return nil
 }
@@ -97,7 +153,7 @@ func funImportPath(moduleRoot string) string {
 	return "github.com/chiyiyilab/fun"
 }
 
-func writeHelperTest(t helperTarget, funPath string) error {
+func writeHelperTest(t helperTarget, funPath, slug string) error {
 	// 汇总需要的外部导入(去重,按路径排序)
 	imports := map[string]string{} // alias → path
 	for _, r := range t.Refs {
@@ -120,7 +176,7 @@ func writeHelperTest(t helperTarget, funPath string) error {
 	}
 
 	var imp, binds strings.Builder
-	imp.WriteString("\t\"os\"\n\t\"testing\"\n\n")
+	imp.WriteString("\t\"os\"\n\t\"path/filepath\"\n\t\"testing\"\n\n")
 	fmt.Fprintf(&imp, "\t%q\n", funPath)
 	for _, p := range paths {
 		fmt.Fprintf(&imp, "\t%s %q\n", aliasOf(p), p)
@@ -141,7 +197,7 @@ import (
 
 func %s(t *testing.T) {
 	f := fun.New()
-%s	fun.SetOutput(os.Getenv("FUN_OUT"))
+%s	fun.SetOutput(filepath.Join(os.Getenv("FUN_OUT"), "%s"))
 	switch os.Getenv("FUN_LANG") {
 	case "ts":
 		fun.GenCode(fun.GenTs{})
@@ -151,6 +207,6 @@ func %s(t *testing.T) {
 		fun.GenCode(fun.GenGo{}, fun.GenTs{})
 	}
 }
-`, t.Pkg, imp.String(), helperTestName, binds.String())
+`, t.Pkg, imp.String(), helperTestName, binds.String(), slug)
 	return os.WriteFile(filepath.Join(t.Dir, helperTestFile), []byte(src), 0o644)
 }
