@@ -183,3 +183,10 @@ Schema consumed by `fun gen -from` and `fun docs -from` (can also be reconstruct
 ```bash
 go test ./... # runs codegen regression tests, metadata round-trip tests, and Node-gated TS client tests
 ```
+
+---
+
+## Community & Contact
+
+- **QQ Group**: `605067997`
+- **Email**: `1114639355@qq.com`
