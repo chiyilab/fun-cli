@@ -188,5 +188,6 @@ go test ./... # runs codegen regression tests, metadata round-trip tests, and No
 
 ## Community & Contact
 
+- **Support QQ**: `1114639355`
 - **QQ Group**: `605067997`
 - **Email**: `1114639355@qq.com`
